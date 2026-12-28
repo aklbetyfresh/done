@@ -6,7 +6,7 @@
 <title>هايبر محشي - اطلب أوردرك</title>
 <meta name="claude:search" content="صفحة طلب أكل بالعربي: العميل يختار عروض أو أصناف بالكيلو، ني أو مستوي، ويشوف الإجمالي بالتوصيل ويبعت الأوردر على واتساب. Food ordering page with offers and WhatsApp send.">
 <style>
-#hm{--bg:#fbf8f1;--card:#fff;--ink:#22261c;--mute:#777b6c;--line:#e5e0d0;--acc:#2f6b3a;--on:#fff;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:auto;padding:12px 12px 90px;text-align:right}
+#hm{--bg:#fbf8f1;--card:#fff;--ink:#22261c;--mute:#777b6c;--line:#e5e0d0;--acc:#2f6b3a;--on:#fff;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;max-width:560px;margin:auto;padding:12px 12px 104px;text-align:right}
 @media(prefers-color-scheme:dark){#hm{--bg:#141610;--card:#1f2219;--ink:#f0efe6;--mute:#a4a795;--line:#363b2b;--acc:#8cc27f;--on:#10150d}}
 body{margin:0}#hm *{box-sizing:border-box}#hm h1{font-size:23px;margin:4px 0;color:var(--acc)}#hm h2{font-size:18px;margin:18px 0 8px}
 #hm .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -16,13 +16,16 @@ body{margin:0}#hm *{box-sizing:border-box}#hm h1{font-size:23px;margin:4px 0;col
 #hm .tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:0;background:var(--bg);z-index:2}#hm .tabs button{white-space:nowrap}
 #hm .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}#hm .q{display:flex;gap:6px;align-items:center}#hm .q b{min-width:36px;text-align:center}
 #hm s{color:var(--mute);font-size:14px}#hm small{color:var(--mute)}#hm ul{margin:6px 0;padding-inline-start:18px}
-#hm .bar{position:fixed;bottom:0;right:0;left:0;padding:10px;background:var(--card);border-top:1px solid var(--line);z-index:3}#hm .bar button{width:100%;max-width:536px;display:block;margin:auto}
+#hm .bar{position:fixed;bottom:0;right:0;left:0;padding:10px;background:var(--card);border-top:1px solid var(--line);z-index:3}#hm .bar-in{max-width:536px;margin:auto;display:flex;gap:8px}#hm .bar button,#hm .bar a{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
 #hm .send{display:block;text-align:center;text-decoration:none;margin-top:6px;width:100%}#hm a.send.main{color:var(--on)}
+#hm .badge{display:inline-block;font-size:12px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);padding:2px 8px;border-radius:999px;margin-top:4px}
 </style>
 </head>
 <body>
 <div id="hm" dir="rtl">
-<h1>هايبر محشي</h1><small>اختار طلبك، وشوف الإجمالي، وابعته على واتساب 01005666796</small>
+<h1>هايبر محشي</h1>
+<small>اختار طلبك، وشوف الإجمالي، وابعته على واتساب 01005666796</small>
+<div class="badge">إنتاج نفس اليوم • بدون حد أدنى للطلب</div>
 <div class="tabs" id="tabs"></div><div id="list"></div>
 <h2 id="cartTop">طلبك</h2><div id="cart"></div>
 <div class="card">
@@ -33,7 +36,7 @@ body{margin:0}#hm *{box-sizing:border-box}#hm h1{font-size:23px;margin:4px 0;col
 <textarea id="nt" rows="2" placeholder="ملاحظات (رز أو فريك، اختيارات العرض، ميعاد الاستلام)"></textarea>
 <div id="out"></div>
 </div>
-<div class="bar"><button class="main" id="go"></button></div>
+<div class="bar"><div class="bar-in" id="barIn"></div></div>
 </div>
 <script>
 (function(){
@@ -44,46 +47,71 @@ const tabs=['عروض الحمام','عروض البانيه','عروض الفر
 let S={tab:0,cart:{},f:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-// كل اختيار: المفتاح ← الاسم والسعر
 const P={};
-for(const o of D.offers)for(const [k,l,p,old] of [['r','ني',o.r,o.ro],['c','مستوي',o.c,o.co]])if(p)P[o.code+'|'+k]={label:`عرض ${o.code} (${l})`,p,old,step:1,unit:''};
+for(const o of D.offers)for(const [k,l,p,old] of [['r','ني',o.r,o.ro],['c','مستوي',o.c,o.co]])if(p)P[o.code+'|'+k]={label:عرض ${o.code} (${l}),p,old,step:1,unit:''};
 for(const i of D.items){const v=i.single?[['c','',i.cp,i.co]]:[['r','ني',i.rp,i.ro],['c','مستوي',i.cp,i.co]];
  for(const [k,l,p,old] of v)if(+p)P['i'+i.id+'|'+k]={label:i.name+(l?' '+l:''),short:l,p:+p,old:+old||+p,step:i.unit==='كيلو'?.25:1,unit:i.unit}}
-const ctl=key=>`<div class="q"><button data-k="${key}" data-d="1" aria-label="زود">+</button><b>${S.cart[key]||0}</b><button data-k="${key}" data-d="-1" aria-label="قلل">−</button></div>`;
-const line=(key,l)=>{const x=P[key];return`<div class="row"><div>${l}: <b>${x.p} ج</b> ${x.old>x.p?`<s>${x.old}</s>`:''}</div>${ctl(key)}</div>`};
+const ctl=key=><div class="q"><button data-k="${key}" data-d="1" aria-label="زود">+</button><b>${S.cart[key]||0}</b><button data-k="${key}" data-d="-1" aria-label="قلل">−</button></div>;
+const line=(key,l)=>{const x=P[key];return`<div class="row"><div>${l}: <b>${x.p} ج</b> ${x.old>x.p?<s>${x.old}</s>:''}</div>${ctl(key)}</div>`};
 function list(){
- $('tabs').innerHTML=tabs.map((t,n)=>`<button data-tab="${n}" class="${n===S.tab?'on':''}">${t}</button>`).join('');
+ $('tabs').innerHTML=tabs.map((t,n)=><button data-tab="${n}" class="${n===S.tab?'on':''}">${t}</button>).join('');
  if(S.tab<3){const cat=['حمام','بانيه','فراخ'][S.tab];
-  $('list').innerHTML=D.offers.filter(o=>o.cats.includes(cat)).sort((a,b)=>a.c-b.c).map(o=>`<div class="card"><b>🌹 عرض ${o.code}${o.name?' - '+o.name:''}</b><ul>${o.list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${o.r?line(o.code+'|r','ني'):''}${line(o.code+'|c','مستوي')}</div>`).join('');
+  $('list').innerHTML=D.offers.filter(o=>o.cats.includes(cat)).sort((a,b)=>a.c-b.c).map(o=><div class="card"><b>🌹 عرض ${o.code}${o.name?' - '+o.name:''}</b><ul>${o.list.map(x=><li>${esc(x)}</li>).join('')}</ul>${o.r?line(o.code+'|r','ني'):''}${line(o.code+'|c','مستوي')}</div>).join('');
  }else{let cat='';$('list').innerHTML=D.items.map(i=>{const rows=['r','c'].map(k=>'i'+i.id+'|'+k).filter(k=>P[k]).map(k=>line(k,P[k].short||(i.unit==='كيلو'?'الكيلو':'السعر'))).join('');
-   const h=i.cat&&i.cat!==cat?`<h2>${esc(cat=i.cat)}</h2>`:'';return h+`<div class="card"><b>${esc(i.name)}</b>${rows}</div>`}).join('')}
+   const h=i.cat&&i.cat!==cat?<h2>${esc(cat=i.cat)}</h2>:'';return h+<div class="card"><b>${esc(i.name)}</b>${rows}</div>}).join('')}
 }
 function order(){
  let sub=0,old=0;const lines=[];
- for(const [k,q] of Object.entries(S.cart)){const x=P[k];if(!x||!q)continue;sub+=x.p*q;old+=x.old*q;lines.push({k,text:`• ${q}${x.unit?' '+x.unit:' ×'} ${x.label}: ${+(x.p*q).toFixed(2)} ج`})}
+ for(const [k,q] of Object.entries(S.cart)){const x=P[k];if(!x||!q)continue;sub+=x.p*q;old+=x.old*q;lines.push({k,text:• ${q}${x.unit?' '+x.unit:' ×'} ${x.label}: ${+(x.p*q).toFixed(2)} ج})}
  const z=D.zones.find(z=>String(z.id)===S.f.zone),fee=z?+z.fee:0,extra=fee?20:0;
  return{lines,z,fee,total:Math.floor(sub+fee),before:Math.floor(old+fee+extra)};
 }
+function missing(o){
+ const f=S.f;
+ if(!o.lines.length)return 'اختار صنف أو عرض';
+ if(!(f.nm||'').trim())return 'اكتب الاسم';
+ if(!(f.ph||'').trim())return 'اكتب رقم الموبايل';
+ if(!f.zone)return 'اختار منطقة التوصيل';
+ if(f.zone!=='pickup'&&!(f.ad||'').trim())return 'اكتب العنوان';
+ return '';
+}
+function waHref(o){
+ return https://wa.me/${PHONE}?text=${encodeURIComponent(message(o))};
+}
 function message(o){
  const f=S.f;
- return['أوردر جديد',...o.lines.map(l=>l.text),
- o.z?`التوصيل (${o.z.name}): ${o.fee} ج`:f.zone==='pickup'?'استلام من المحل':'التوصيل: منطقة تانية (السعر يتحدد)',
- `الإجمالي${f.zone==='other'?' من غير التوصيل':''}: ${o.total} جنيه بدل ${o.before} جنيه`,
- `وفرت ${o.before-o.total} جنيه`,'',`الاسم: ${f.nm||''}`,`الموبايل: ${f.ph||''}`,f.zone==='pickup'?'':`العنوان: ${f.ad||''}`,f.nt?`ملاحظات: ${f.nt}`:''].filter((x,i)=>x||i>0&&x==='').join('\n');
+ return[
+  'أوردر جديد - هايبر محشي',
+  ...o.lines.map(l=>l.text),
+  o.z?التوصيل (${o.z.name}): ${o.fee} ج:f.zone==='pickup'?'استلام من المحل':'التوصيل: منطقة تانية (السعر يتحدد)',
+  الإجمالي${f.zone==='other'?' من غير التوصيل':''}: ${o.total} جنيه بدل ${o.before} جنيه,
+  وفرت ${Math.max(0,o.before-o.total)} جنيه,
+  '',
+  الاسم: ${(f.nm||'').trim()},
+  الموبايل: ${(f.ph||'').trim()},
+  f.zone==='pickup'?'':العنوان: ${(f.ad||'').trim()},
+  (f.nt||'').trim()?ملاحظات: ${(f.nt||'').trim()}:''
+ ].filter(x=>x!==undefined).join('\n').replace(/\n{3,}/g,'\n\n');
 }
 function cart(){
- const o=order(),f=S.f;
- $('go').textContent=o.lines.length?`طلبك: ${o.total} ج - اضغط للإرسال`:'اختار طلبك';
- $('cart').innerHTML=o.lines.length?`<div class="card">${o.lines.map(l=>`<div class="row"><div>${esc(l.text)}</div>${ctl(l.k)}</div>`).join('')}<div class="row"><b>الإجمالي: ${o.total} جنيه <s>${o.before}</s></b></div><small>${f.zone?'':'اختار منطقة التوصيل تحت'}</small></div>`:'<div class="card"><small>لسه ما اخترتش حاجة</small></div>';
- const miss=!o.lines.length?'اختار صنف أو عرض':!(f.nm||'').trim()?'اكتب الاسم':!(f.ph||'').trim()?'اكتب رقم الموبايل':!f.zone?'اختار منطقة التوصيل':f.zone!=='pickup'&&!(f.ad||'').trim()?'اكتب العنوان':'';
- $('out').innerHTML=miss?`<small>عشان تبعت: ${miss}</small>`:`<a class="send main" target="_blank" rel="noopener" href="https://wa.me/${PHONE}?text=${encodeURIComponent(message(o))}">ابعت الأوردر على واتساب</a><button class="send" id="copy">انسخ الأوردر</button><small>لو الواتساب ما فتحش، انسخ الأوردر وابعته على 01005666796</small>`;
+ const o=order(),miss=missing(o);
+ $('barIn').innerHTML=o.lines.length
+  ?<button class="main" id="go">طلبك: ${o.total} ج - راجع وأرسل</button>+(!miss?<a class="main" target="_blank" rel="noopener" href="${waHref(o)}">واتساب</a>:'')
+  :<button class="main" id="pick">اختار طلبك</button>;
+ $('cart').innerHTML=o.lines.length
+  ?<div class="card">${o.lines.map(l=><div class="row"><div>${esc(l.text)}</div>${ctl(l.k)}</div>).join('')}<div class="row"><b>الإجمالي: ${o.total} جنيه <s>${o.before}</s></b></div><small>${S.f.zone?'':'اختار منطقة التوصيل تحت'}</small></div>
+  :'<div class="card"><small>لسه ما اخترتش حاجة</small></div>';
+ $('out').innerHTML=miss
+  ?<small>عشان تبعت: ${miss}</small>
+  :<a class="send main" target="_blank" rel="noopener" href="${waHref(o)}">أرسل الآن على واتساب</a><button class="send" id="copy">انسخ الأوردر</button><small>لو الواتساب ما فتحش، انسخ الأوردر وابعته على 01005666796</small>;
 }
-$('zone').innerHTML='<option value="">اختار منطقة التوصيل</option><option value="pickup">استلام من المحل</option>'+[...D.zones].sort((a,b)=>a.fee-b.fee).map(z=>`<option value="${z.id}">${esc(z.name)} - ${z.fee} ج بدل ${+z.fee+20}</option>`).join('')+'<option value="other">منطقة تانية</option>';
+$('zone').innerHTML='<option value="">اختار منطقة التوصيل</option><option value="pickup">استلام من المحل</option>'+[...D.zones].sort((a,b)=>a.fee-b.fee).map(z=><option value="${z.id}">${esc(z.name)} - ${z.fee} ج بدل ${+z.fee+20}</option>).join('')+'<option value="other">منطقة تانية</option>';
 for(const id of ['nm','ph','zone','ad','nt']){$(id).value=S.f[id]||'';$(id).addEventListener('input',e=>{S.f[id]=e.target.value;save();cart()});$(id).addEventListener('change',e=>{S.f[id]=e.target.value;save();cart()})}
 $('hm').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab){S.tab=+b.dataset.tab;save();list()}
  else if(b.dataset.k){const k=b.dataset.k,q=Math.max(0,(S.cart[k]||0)+P[k].step*+b.dataset.d);if(q)S.cart[k]=q;else delete S.cart[k];save();list();cart()}
+ else if(b.id==='pick')$('tabs').scrollIntoView({behavior:'smooth'});
  else if(b.id==='go')$('cartTop').scrollIntoView({behavior:'smooth'});
  else if(b.id==='copy')navigator.clipboard.writeText(message(order())).then(()=>b.textContent='اتنسخ ✓').catch(()=>b.textContent='ما اتنسخش، استخدم زرار الواتساب');
 });
